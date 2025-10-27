@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+Este código implementa una calculadora sencilla en HTML, CSS y JavaScript.
+Permite realizar operaciones básicas (+, -, *, /, %, √) entre dos números.
+La interfaz está diseñada con estilos modernos y centrada en pantalla.
+El comportamiento se controla mediante funciones JavaScript que actualizan
+ el display y gestionan la lógica de cálculo.
+-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>calculadorasencilla</title> 
+
+    <style>
+        /* Estilos generales del cuerpo de la página */
+        body {
+            font-family: Arial, sans-serif; /* Fuente legible y moderna */
+            display: flex; /* Usamos flexbox para centrar el contenido */
+            justify-content: center; /* Centrado horizontal */
+            align-items: center; /* Centrado vertical */
+            height: 100vh; /* Altura completa de la ventana */
+            background-color: darkslategray; /* Color de fondo oscuro */
+        }
+
+        /* Estilo del contenedor principal de la calculadora */
+        .calculator {
+            background-color: gray; /* Fondo gris para contraste */
+            padding: 20px; /* Espaciado interno */
+            border-radius: 10px; /* Bordes redondeados */
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Sombra suave */
+        }
+
+        /* Estilo del display donde se muestra la operación */
+        .display {
+            width: 200px;
+            height: 40px;
+            text-align: right; /* Alineación del texto a la derecha */
+            margin-bottom: 10px;
+            font-size: 1.5em; /* Tamaño de fuente grande */
+            padding: 5px;
+        }
+
+        /* Contenedor de los botones con diseño en cuadrícula */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 50px); /* 4 columnas de 50px */
+            gap: 10px; /* Espacio entre botones */
+        }
+
+        /* Estilo general de los botones */
+        .buttons button {
+            width: 50px;
+            height: 50px;
+            font-size: 1.2em;
+            border: none;
+            background-color: black;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Efecto hover para los botones */
+        .buttons button:hover {
+            background-color: #45a049; /* Verde al pasar el mouse */
+        }
+
+        /* Estilo especial para el botón de igual (=) */
+        .buttons .equals {
+            grid-column: span 2; /* Ocupa dos columnas */
+            background-color: black;
+        }
+
+        /* Hover especial para el botón de igual */
+        .buttons .equals:hover {
+            background-color: blue;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Contenedor principal de la calculadora -->
+    <div class="calculator">
+        <!-- Campo de texto para mostrar la operación y el resultado -->
+        <input type="text" class="display" id="display" disabled>
+
+        <!-- Botones de la calculadora -->
+        <div class="buttons">
+            <!-- Botón para limpiar el display -->
+            <button onclick="clearDisplay()">C</button>
+            <!-- Botón para raíz cuadrada -->
+            <button onclick="setOperator('√')">√</button>
+            <!-- Botón para módulo -->
+            <button onclick="setOperator('%')">%</button>
+            <!-- Botón para división -->
+            <button onclick="setOperator('/')">/</button>
+
+            <!-- Botones numéricos -->
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button onclick="setOperator('*')">*</button>
+
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button onclick="setOperator('-')">-</button>
+
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button onclick="setOperator('+')">+</button>
+
+            <button onclick="appendNumber('0')">0</button>
+            <!-- Botón para calcular el resultado -->
+            <button onclick="calculate()" class="equals">=</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables para almacenar los valores y el operador
+        let currentInput = '';     // Número actual que se está escribiendo
+        let operator = '';         // Operador seleccionado (+, -, etc.)
+        let previousInput = '';    // Número anterior antes de seleccionar el operador
+
+        // Función para agregar un número al input actual
+        function appendNumber(number) {
+            currentInput += number; // Concatenamos el número al string actual
+            document.getElementById('display').value = currentInput; // Actualizamos el display
+        }
+
+        // Función para establecer el operador
+        function setOperator(op) {
+            if (op === '√') {
+                // Si el operador es raíz cuadrada, se calcula directamente
+                // Se convierte el input actual a número, se aplica Math.sqrt y se muestra
+                currentInput = Math.sqrt(parseFloat(currentInput)).toString();
+                document.getElementById('display').value = currentInput;
+                operator = ''; // Se limpia el operador porque ya se resolvió
+                previousInput = ''; // No hay número anterior en este caso
+            } else {
+                // Para otros operadores, se guarda el número actual como anterior
+                operator = op;
+                previousInput = currentInput;
+                currentInput = ''; // Se limpia para que el usuario ingrese el segundo número
+            }
+        }
+
+        // Función para calcular el resultado
+        function calculate() {
+            let result;
+            let prev = parseFloat(previousInput); // Convertimos el input anterior a número
+            let curr = parseFloat(currentInput);  // Convertimos el input actual a número
+
+            // Usamos switch para aplicar la operación correspondiente
+            switch (operator) {
+                case '+':
+                    result = prev + curr;
+                    break;
+                case '-':
+                    result = prev - curr;
+                    break;
+                case '*':
+                    result = prev * curr;
+                    break;
+                case '/':
+                    result = prev / curr;
+                    break;
+                case '%':
+                    result = prev % curr;
+                    break;
+                case '^':
+                    result = Math.pow(prev, curr); // Potencia (aunque no está en los botones)
+                    break;
+            }
+
+            // Mostramos el resultado y lo guardamos como nuevo input
+            document.getElementById('display').value = result;
+            currentInput = result.toString();
+            operator = ''; // Se limpia el operador para futuras operaciones
+        }
+
+        // Función para limpiar todo
+        function clearDisplay() {
+            currentInput = '';
+            previousInput = '';
+            operator = '';
+            document.getElementById('display').value = ''; // Se borra el contenido del display
+        }
+    </script>
+</body>
+
+</html>
